@@ -24,11 +24,13 @@
 <div class="controls">
 	<label for="difficulty">Difficulty</label>
 	<div class="actions">
-		<select id="difficulty" bind:value={level} disabled={loading}>
-			{#each levels as option (option.value)}
-				<option value={option.value}>{option.label}</option>
-			{/each}
-		</select>
+		<div class="difficulty-select">
+			<select id="difficulty" bind:value={level} disabled={loading}>
+				{#each levels as option (option.value)}
+					<option value={option.value}>{option.label}</option>
+				{/each}
+			</select>
+		</div>
 		<Button variant="primary" onclick={onGenerate} disabled={loading}>
 			{loading ? 'Generating…' : 'Generate'}
 		</Button>
@@ -53,10 +55,39 @@
 		gap: var(--space-3);
 	}
 
+	.difficulty-select {
+		position: relative;
+		display: grid;
+	}
+
 	select {
 		width: 100%;
-		padding: 0 var(--space-10) 0 var(--space-4);
+		padding: 0 var(--space-4);
 		background: var(--color-surface);
+	}
+
+	@media (forced-colors: none) {
+		select {
+			appearance: none;
+			padding-inline-end: var(--space-10);
+		}
+
+		.difficulty-select::after {
+			content: '';
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-end: var(--space-4);
+			width: 8px;
+			height: 8px;
+			border: solid var(--color-text-muted);
+			border-width: 0 2px 2px 0;
+			pointer-events: none;
+			transform: translateY(-70%) rotate(45deg);
+		}
+
+		.difficulty-select:has(select:disabled)::after {
+			opacity: 0.65;
+		}
 	}
 
 	@media (max-width: 480px) {
