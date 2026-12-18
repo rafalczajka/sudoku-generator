@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
 
 	import SudokuBoard from './components/SudokuBoard.svelte';
 	import SudokuControls from './components/SudokuControls.svelte';
@@ -15,7 +15,28 @@
 
 	let worker: Worker | undefined;
 
-	onDestroy(() => worker?.terminate());
+	function createWorker() {
+		const instance = new Worker(
+      new URL('./sudoku.worker.ts', import.meta.url),
+      { type: 'module' }
+    );
+
+		instance.addEventListener('error', () => {
+			instance.terminate();
+			worker = undefined;
+		});
+		return instance;
+	}
+
+	onMount(() => {
+		try {
+			worker = createWorker();
+		} catch (error) {
+			console.error('The puzzle generator could not start.', error);
+		}
+
+		return () => worker?.terminate();
+	});
 
 	async function handleGenerate() {
 		if (loading) return;
@@ -25,7 +46,7 @@
 		showSolution = false;
 
 		try {
-			worker ??= new Worker(new URL('./sudoku.worker.ts', import.meta.url), { type: 'module' });
+			worker ??= createWorker();
 			sudoku = await generateSudoku(worker, level);
 		} catch (requestError) {
 			worker?.terminate();

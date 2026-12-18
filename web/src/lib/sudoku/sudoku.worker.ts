@@ -41,11 +41,12 @@ generate_sudoku_json
 `) as PythonGenerator;
 }
 
-let generator: Promise<PythonGenerator> | undefined;
+const generator = loadGenerator();
+void generator.catch(() => undefined);
 
 self.onmessage = async ({ data: level }: MessageEvent<Difficulty>) => {
 	try {
-		const generate = await (generator ??= loadGenerator());
+		const generate = await generator;
 		const sudoku: Sudoku = JSON.parse(generate(level));
 		self.postMessage({ sudoku });
 	} catch (error) {
