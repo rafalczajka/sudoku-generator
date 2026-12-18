@@ -16,15 +16,13 @@
 	let worker: Worker | undefined;
 
 	function createWorker() {
-		const instance = new Worker(
-      new URL('./sudoku.worker.ts', import.meta.url),
-      { type: 'module' }
-    );
+		const instance = new Worker(new URL('./sudoku.worker.ts', import.meta.url), { type: 'module' });
 
 		instance.addEventListener('error', () => {
 			instance.terminate();
 			worker = undefined;
 		});
+
 		return instance;
 	}
 
