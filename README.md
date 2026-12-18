@@ -64,5 +64,6 @@ npm install
 npm run dev
 ```
 
-The client is available at `http://localhost:5173`. During development,
-requests to `/api` are proxied to the Flask API at `http://localhost:5000`.
+The client is available at `http://localhost:5173`. It runs the Python generator
+directly in the browser with Pyodide in a Web Worker. The Flask API can be run
+separately and is optional for the web client.

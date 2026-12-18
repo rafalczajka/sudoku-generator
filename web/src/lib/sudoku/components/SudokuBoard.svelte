@@ -21,7 +21,7 @@
 	</div>
 {:else}
 	<div class="empty">
-		<p>The first puzzle may take a little longer while the server wakes up.</p>
+		<p>Your Sudoku puzzle will appear here.</p>
 	</div>
 {/if}
 

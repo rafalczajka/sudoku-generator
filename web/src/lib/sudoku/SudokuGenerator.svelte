@@ -1,12 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy } from 'svelte';
 
-	import { warmUpApi } from '../api/health';
-
-	import { fetchSudoku } from './api';
 	import SudokuBoard from './components/SudokuBoard.svelte';
 	import SudokuControls from './components/SudokuControls.svelte';
 	import SudokuFooter from './components/SudokuFooter.svelte';
+	import { generateSudoku } from './generator';
 	import type { Difficulty, Sudoku } from './types';
 
 	let level: Difficulty = $state('medium');
@@ -15,16 +13,23 @@
 	let loading = $state(false);
 	let error = $state('');
 
-	onMount(warmUpApi);
+	let worker: Worker | undefined;
 
-	async function generateSudoku() {
+	onDestroy(() => worker?.terminate());
+
+	async function handleGenerate() {
+		if (loading) return;
+
 		loading = true;
 		error = '';
 		showSolution = false;
 
 		try {
-			sudoku = await fetchSudoku(level);
+			worker ??= new Worker(new URL('./sudoku.worker.ts', import.meta.url), { type: 'module' });
+			sudoku = await generateSudoku(worker, level);
 		} catch (requestError) {
+			worker?.terminate();
+			worker = undefined;
 			error = requestError instanceof Error ? requestError.message : 'Something went wrong.';
 		} finally {
 			loading = false;
@@ -39,7 +44,7 @@
 <main>
 	<section aria-label="Sudoku generator">
 		<h1>Sudoku Generator</h1>
-		<SudokuControls bind:level {loading} onGenerate={generateSudoku} />
+		<SudokuControls bind:level {loading} onGenerate={handleGenerate} />
 
 		{#if error}
 			<p class="message" role="alert">{error} Please try again.</p>

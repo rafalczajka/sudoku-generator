@@ -21,5 +21,6 @@ services:
       - '5173:5173'
     volumes:
       - ./web:/app
+      - ./generator:/generator:ro
       - /app/node_modules
       - /app/.svelte-kit
