@@ -66,6 +66,7 @@
 		min-height: var(--space-8);
 		margin: 0 auto;
 		padding: 0 var(--space-2);
+		border-radius: var(--radius);
 		color: var(--color-text-muted);
 		font-size: var(--font-size-small);
 		text-underline-offset: 3px;

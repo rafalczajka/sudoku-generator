@@ -10,6 +10,7 @@
 	--color-primary-hover: #3b3b3b;
 	--color-on-primary: #ffffff;
 	--color-accent: #2563eb;
+	--color-focus: #007aff;
 	--color-error: #8c281c;
 	--color-error-surface: #fbe8e2;
 
@@ -34,7 +35,7 @@
 	--control-height: 48px;
 	--content-width: 480px;
 	--focus-width: 2px;
-	--focus-offset: 2px;
+	--focus-offset: 1px;
 	--transition-fast: 120ms ease;
 }
 
@@ -80,7 +81,8 @@ select {
 	opacity: 0.65;
 }
 
-:where(button, select, a):focus-visible {
-	outline: var(--focus-width) solid var(--color-accent);
+:focus-visible {
+	outline: var(--focus-width) solid var(--color-focus);
 	outline-offset: var(--focus-offset);
+	box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-focus) 20%, transparent);
 }
